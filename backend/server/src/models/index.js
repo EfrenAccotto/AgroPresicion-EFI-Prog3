@@ -1,4 +1,6 @@
 import { Sequelize } from 'sequelize';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import ResourceModel from './resource.js';
 import UserModel from './user.js';
@@ -12,13 +14,18 @@ import PasswordResetModel from './passwordReset.js';
 dotenv.config();
 
 // Choose SQLite for development, MySQL for production
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const projectRoot = path.resolve(__dirname, '../..');
+dotenv.config({ path: path.resolve(projectRoot, '.env') });
+
 const isDev = process.env.NODE_ENV === 'development' || !process.env.NODE_ENV;
 let sequelize;
 
 if (isDev) {
   sequelize = new Sequelize({
     dialect: 'sqlite',
-    storage: './dev.sqlite',
+    storage: path.resolve(projectRoot, 'dev.sqlite'),
     logging: false,
   });
 } else {
@@ -51,8 +58,8 @@ if (Plot && Activity) {
 }
 
 if (Plot && Resource) {
-  Plot.hasMany(Resource, { foreignKey: 'id_parcela', onDelete: 'CASCADE' });
-  Resource.belongsTo(Plot, { foreignKey: 'id_parcela' });
+  Plot.hasMany(Resource, { foreignKey: 'id_parcela', onDelete: 'CASCADE', as: 'resources' });
+  Resource.belongsTo(Plot, { foreignKey: 'id_parcela', as: 'plots' });
 }
 
 if (Worker && Profile) {
@@ -61,8 +68,10 @@ if (Worker && Profile) {
 }
 
 if (Activity && ActivityAssignment && Worker) {
-  Activity.hasMany(ActivityAssignment, { foreignKey: 'id_actividad' });
-  Worker.hasMany(ActivityAssignment, { foreignKey: 'id_trabajador' });
+  Activity.hasMany(ActivityAssignment, { foreignKey: 'id_actividad', as: 'assignments' });
+  ActivityAssignment.belongsTo(Activity, { foreignKey: 'id_actividad', as: 'activity' });
+  Worker.hasMany(ActivityAssignment, { foreignKey: 'id_trabajador', as: 'assignments' });
+  ActivityAssignment.belongsTo(Worker, { foreignKey: 'id_trabajador', as: 'worker' });
 }
 
 export { sequelize, User, Profile, Resource, Plot, Activity, Worker, ActivityAssignment };

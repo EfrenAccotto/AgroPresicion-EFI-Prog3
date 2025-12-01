@@ -2,14 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePlots } from '@/contexts/PlotsContext';
-// PrimeReact native components
 import { Dialog } from 'primereact/dialog';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
 import { Dropdown } from 'primereact/dropdown';
 import { Card } from 'primereact/card';
-import { Badge } from 'primereact/badge';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -23,10 +21,8 @@ export default function PlotsPage() {
     nombre: '',
     superficie: 0,
     tipo_cultivo: '',
-    estado: ''
+    estado: '',
   });
-
-
 
   // Filtros
   const [searchTerm, setSearchTerm] = useState('');
@@ -43,25 +39,24 @@ export default function PlotsPage() {
   const canEdit = profile?.rol === 'admin' || profile?.rol === 'gestor';
   const canDelete = profile?.rol === 'admin';
 
-  // Dropdown options
   const cultivoOptions = [
     { label: 'Todos los cultivos', value: 'todos' },
-    { label: 'Maíz', value: 'maiz' },
+    { label: 'Maiz', value: 'maiz' },
     { label: 'Trigo', value: 'trigo' },
     { label: 'Soja', value: 'soja' },
     { label: 'Girasol', value: 'girasol' },
-    { label: 'Otro', value: 'otro' }
+    { label: 'Otro', value: 'otro' },
   ];
 
   const estadoOptions = [
     { label: 'Todos los estados', value: 'todos' },
-    { label: 'En Preparación', value: 'en preparacion' },
+    { label: 'En Preparacion', value: 'en preparacion' },
     { label: 'Sembrado', value: 'sembrado' },
-    { label: 'Cosechado', value: 'cosechado' }
+    { label: 'Cosechado', value: 'cosechado' },
   ];
 
-  const cultivoFormOptions = cultivoOptions.filter(o => o.value !== 'todos');
-  const estadoFormOptions = estadoOptions.filter(o => o.value !== 'todos');
+  const cultivoFormOptions = cultivoOptions.filter((o) => o.value !== 'todos');
+  const estadoFormOptions = estadoOptions.filter((o) => o.value !== 'todos');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,14 +66,14 @@ export default function PlotsPage() {
           nombre: formData.nombre,
           superficie: formData.superficie,
           tipo_cultivo: formData.tipo_cultivo as any,
-          estado: formData.estado as any
+          estado: formData.estado as any,
         });
       } else {
         await createPlot({
           nombre: formData.nombre,
           superficie: formData.superficie,
           tipo_cultivo: formData.tipo_cultivo as any,
-          estado: formData.estado as any
+          estado: formData.estado as any,
         });
       }
       setIsDialogOpen(false);
@@ -93,7 +88,7 @@ export default function PlotsPage() {
       nombre: '',
       superficie: 0,
       tipo_cultivo: '',
-      estado: ''
+      estado: '',
     });
     setEditingPlot(null);
   };
@@ -104,18 +99,18 @@ export default function PlotsPage() {
       nombre: plot.nombre,
       superficie: plot.superficie,
       tipo_cultivo: plot.tipo_cultivo,
-      estado: plot.estado
+      estado: plot.estado,
     });
     setIsDialogOpen(true);
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm('¿Estás seguro de eliminar esta parcela?')) {
+    if (confirm('Estas seguro de eliminar esta parcela?')) {
       await deletePlot(id);
     }
   };
 
-  const filteredPlots = plots.filter(plot => {
+  const filteredPlots = plots.filter((plot) => {
     const matchesSearch = plot.nombre.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCultivo = filterCultivo === 'todos' || plot.tipo_cultivo === filterCultivo;
     const matchesEstado = filterEstado === 'todos' || plot.estado === filterEstado;
@@ -132,16 +127,8 @@ export default function PlotsPage() {
 
   const dialogFooter = (
     <div className="flex justify-content-end gap-2">
-      <Button
-        label="Cancelar"
-        onClick={() => setIsDialogOpen(false)}
-        className="p-button-text"
-      />
-      <Button
-        label={editingPlot ? 'Actualizar' : 'Crear'}
-        onClick={handleSubmit}
-        severity="success"
-      />
+      <Button label="Cancelar" onClick={() => setIsDialogOpen(false)} className="p-button-text" />
+      <Button label={editingPlot ? 'Actualizar' : 'Crear'} onClick={handleSubmit} severity="success" />
     </div>
   );
 
@@ -150,12 +137,7 @@ export default function PlotsPage() {
     doc.setFontSize(18);
     doc.text('Listado de Parcelas - Agro Precision', 14, 22);
 
-    const tableData = plots.map(p => [
-      p.nombre,
-      `${p.superficie} ha`,
-      p.tipo_cultivo,
-      p.estado
-    ]);
+    const tableData = plots.map((p) => [p.nombre, `${p.superficie} ha`, p.tipo_cultivo, p.estado]);
 
     autoTable(doc, {
       head: [['Nombre', 'Superficie', 'Cultivo', 'Estado']],
@@ -168,35 +150,29 @@ export default function PlotsPage() {
 
   return (
     <div className="min-h-screen bg-agro-surface">
-      {/* Modern White Navbar */}
       <nav className="app-navbar">
         <div className="w-full max-w-7xl mx-auto px-4 py-3 flex justify-content-between align-items-center">
           <div className="flex align-items-center gap-3">
             <i className="pi pi-map-marker text-agro-primary text-2xl"></i>
             <h1 className="text-2xl font-bold m-0">Parcelas</h1>
           </div>
-          <Button
-            label="Volver al Dashboard"
-            icon="pi pi-arrow-left"
-            className="p-button-text"
-            onClick={() => navigate('/')}
-          />
+          <Button label="Volver al Dashboard" icon="pi pi-arrow-left" className="p-button-text" onClick={() => navigate('/')} />
         </div>
       </nav>
 
       <div className="w-full max-w-7xl mx-auto px-4 py-6">
-        {/* Header con filtros */}
-        <div className="flex flex-column md:flex-row justify-content-between align-items-start md:align-items-center mb-5 gap-3">
-          <h2 className="text-3xl font-bold m-0">Gestión de Parcelas</h2>
+        <div className="flex flex-column gap-3 mb-5">
+          <h2 className="text-3xl font-bold m-0">Gestion de Parcelas</h2>
 
-          <div className="flex flex-column md:flex-row gap-2 w-full md:w-auto">
-            <span className="p-input-icon-left w-full md:w-auto">
+          <div className="flex flex-column md:flex-row flex-wrap gap-2 align-items-center">
+            <span className="p-input-icon-left" style={{ minWidth: '240px' }}>
               <i className="pi pi-search" />
               <InputText
                 placeholder="Buscar por nombre..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full md:w-15rem"
+                className="w-full"
+                style={{ paddingLeft: '2.5rem' }}
               />
             </span>
 
@@ -204,50 +180,51 @@ export default function PlotsPage() {
               value={filterCultivo}
               options={cultivoOptions}
               onChange={(e) => setFilterCultivo(e.value)}
-              placeholder="Tipo de cultivo"
-              className="w-full md:w-12rem"
+              placeholder="Todos los cultivos"
+              className="w-full md:w-14rem"
             />
 
             <Dropdown
               value={filterEstado}
               options={estadoOptions}
               onChange={(e) => setFilterEstado(e.value)}
-              placeholder="Estado"
-              className="w-full md:w-12rem"
+              placeholder="Todos los estados"
+              className="w-full md:w-14rem"
             />
 
-            <Button
-              label="Exportar PDF"
-              icon="pi pi-file-pdf"
-              className="p-button-outlined w-full md:w-auto"
-              onClick={generatePDF}
-            />
-
-            {canCreate && (
+            <div className="flex flex-row flex-wrap gap-2 md:ml-auto">
               <Button
-                label="Nueva Parcela"
-                icon="pi pi-plus"
-                onClick={() => setIsDialogOpen(true)}
-                severity="success"
-                className="w-full md:w-auto"
+                label="Exportar PDF"
+                icon="pi pi-file-pdf"
+                className="p-button-outlined w-full md:w-auto"
+                onClick={generatePDF}
               />
-            )}
+              {canCreate && (
+                <Button
+                  label="Nueva Parcela"
+                  icon="pi pi-plus"
+                  onClick={() => setIsDialogOpen(true)}
+                  severity="success"
+                  className="w-full md:w-auto"
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* DIALOG MODAL - Modernized */}
       <Dialog
         visible={isDialogOpen}
-        onHide={() => { setIsDialogOpen(false); resetForm(); }}
+        onHide={() => {
+          setIsDialogOpen(false);
+          resetForm();
+        }}
         header={editingPlot ? 'Editar Parcela' : 'Nueva Parcela'}
         footer={dialogFooter}
         style={{ width: '450px', borderRadius: 'var(--agro-radius-lg)' }}
         modal
       >
         <form onSubmit={handleSubmit} className="flex flex-column gap-3 pt-2">
-
-          {/* Nombre */}
           <div className="flex flex-column gap-2">
             <label htmlFor="nombre" className="font-medium">Nombre</label>
             <InputText
@@ -258,7 +235,6 @@ export default function PlotsPage() {
             />
           </div>
 
-          {/* Superficie */}
           <div className="flex flex-column gap-2">
             <label htmlFor="superficie" className="font-medium">Superficie (ha)</label>
             <InputNumber
@@ -274,7 +250,6 @@ export default function PlotsPage() {
             />
           </div>
 
-          {/* Tipo de Cultivo */}
           <div className="flex flex-column gap-2">
             <label htmlFor="tipo_cultivo" className="font-medium">Tipo de Cultivo</label>
             <Dropdown
@@ -282,12 +257,11 @@ export default function PlotsPage() {
               value={formData.tipo_cultivo}
               options={cultivoFormOptions}
               onChange={(e) => setFormData({ ...formData, tipo_cultivo: e.value })}
-              placeholder="Maíz"
+              placeholder="Maiz"
               required
             />
           </div>
 
-          {/* Estado */}
           <div className="flex flex-column gap-2">
             <label htmlFor="estado" className="font-medium">Estado</label>
             <Dropdown
@@ -295,15 +269,13 @@ export default function PlotsPage() {
               value={formData.estado}
               options={estadoFormOptions}
               onChange={(e) => setFormData({ ...formData, estado: e.value })}
-              placeholder="En Preparación"
+              placeholder="En Preparacion"
               required
             />
           </div>
-
         </form>
       </Dialog>
 
-      {/* Grid de parcelas */}
       <div className="grid">
         {filteredPlots.length === 0 ? (
           <div className="col-12 text-center py-6">
@@ -321,11 +293,15 @@ export default function PlotsPage() {
                     </div>
                     <h3 className="m-0 text-xl font-bold">{plot.nombre}</h3>
                   </div>
-                  <span className={
-                    plot.estado === 'sembrado' ? 'status-chip completed' :
-                      plot.estado === 'cosechado' ? 'status-chip in-progress' :
-                        'status-chip pending'
-                  }>
+                  <span
+                    className={
+                      plot.estado === 'sembrado'
+                        ? 'status-chip completed'
+                        : plot.estado === 'cosechado'
+                          ? 'status-chip in-progress'
+                          : 'status-chip pending'
+                    }
+                  >
                     {plot.estado}
                   </span>
                 </div>
@@ -369,6 +345,5 @@ export default function PlotsPage() {
         )}
       </div>
     </div>
-
   );
 }

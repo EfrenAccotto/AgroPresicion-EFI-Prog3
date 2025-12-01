@@ -1,9 +1,12 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '..', '..', '.env') });
+
+const sqliteStorage = path.resolve(__dirname, '..', '..', 'dev.sqlite');
 
 module.exports = {
   development: {
     dialect: 'sqlite',
-    storage: './dev.sqlite',
+    storage: sqliteStorage,
     logging: false,
   },
   test: {

@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { sequelize } from './models/index.js';
 import resourcesRouter from './routes/resources.js';
 import authRouter from './routes/auth.js';
@@ -11,7 +13,10 @@ import workersRouter from './routes/workers.js';
 import assignmentsRouter from './routes/assignments.js';
 import usersRouter from './routes/users.js';
 
-dotenv.config();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const app = express();
 app.use(cors());

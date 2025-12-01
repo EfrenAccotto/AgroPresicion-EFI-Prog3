@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useActivities } from '@/contexts/ActivitiesContext';
 import { usePlots } from '@/contexts/PlotsContext';
-// PrimeReact native components
 import { Dialog } from 'primereact/dialog';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
@@ -11,22 +10,20 @@ import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Card } from 'primereact/card';
-import { Badge } from 'primereact/badge';
 import { addLocale } from 'primereact/api';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { toast } from '@/components/ui/sonner';
 
-// Configuración de idioma español para el calendario
 addLocale('es', {
   firstDayOfWeek: 1,
-  dayNames: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
-  dayNamesShort: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
+  dayNames: ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'],
+  dayNamesShort: ['dom', 'lun', 'mar', 'mie', 'jue', 'vie', 'sab'],
   dayNamesMin: ['D', 'L', 'M', 'X', 'J', 'V', 'S'],
   monthNames: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   monthNamesShort: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
   today: 'Hoy',
-  clear: 'Limpiar'
+  clear: 'Limpiar',
 });
 
 export default function ActivitiesPage() {
@@ -46,7 +43,7 @@ export default function ActivitiesPage() {
     fecha_inicio: null as Date | null,
     fecha_fin: null as Date | null,
     estado: '',
-    descripcion: ''
+    descripcion: '',
   });
 
   const canManage = profile?.rol === 'admin' || profile?.rol === 'gestor';
@@ -62,12 +59,12 @@ export default function ActivitiesPage() {
       try {
         const base = import.meta.env.VITE_API_URL || '';
         const token = localStorage.getItem('auth_token');
-        const res = await fetch(`${base}/api/profiles`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {}
+        const res = await fetch(`${base}/api/workers`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        setWorkers((data || []).filter((p: any) => p.rol === 'trabajador'));
+        setWorkers(data || []);
       } catch (err) {
         console.error('Error fetching workers', err);
       }
@@ -75,26 +72,28 @@ export default function ActivitiesPage() {
     if (canManage) fetchWorkers();
   }, [profile, canManage]);
 
-  // Dropdown options
   const tipoOptions = [
     { label: 'Siembra', value: 'siembra' },
     { label: 'Cosecha', value: 'cosecha' },
-    { label: 'Fertilización', value: 'fertilizacion' },
+    { label: 'Fertilizacion', value: 'fertilizacion' },
     { label: 'Riego', value: 'riego' },
-    { label: 'Fumigación', value: 'fumigacion' }
+    { label: 'Fumigacion', value: 'fumigacion' },
   ];
 
   const estadoOptions = [
     { label: 'Pendiente', value: 'pendiente' },
     { label: 'En Progreso', value: 'en progreso' },
-    { label: 'Completada', value: 'completada' }
+    { label: 'Completada', value: 'completada' },
   ];
 
-  const parcelaOptions = plots.map(p => ({ label: p.nombre, value: p.id }));
+  const parcelaOptions = plots.map((p) => ({ label: p.nombre, value: p.id }));
 
   const trabajadorOptions = [
     { label: 'Sin asignar', value: '' },
-    ...workers.map(w => ({ label: `${w.nombre} (${w.correo})`, value: w.id }))
+    ...workers.map((w: any) => ({
+      label: `${w.profiles?.nombre ?? 'Trabajador'} (${w.profiles?.correo ?? ''})`,
+      value: w.id,
+    })),
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -108,7 +107,7 @@ export default function ActivitiesPage() {
         fecha_inicio: formData.fecha_inicio?.toISOString().split('T')[0],
         fecha_fin: formData.fecha_fin?.toISOString().split('T')[0],
         estado: formData.estado as any,
-        descripcion: formData.descripcion
+        descripcion: formData.descripcion,
       };
 
       if (activityData.fecha_inicio && activityData.fecha_fin) {
@@ -139,7 +138,7 @@ export default function ActivitiesPage() {
       fecha_inicio: null,
       fecha_fin: null,
       estado: '',
-      descripcion: ''
+      descripcion: '',
     });
     setEditingActivity(null);
   };
@@ -154,13 +153,13 @@ export default function ActivitiesPage() {
       fecha_inicio: activity.fecha_inicio ? new Date(activity.fecha_inicio) : null,
       fecha_fin: activity.fecha_fin ? new Date(activity.fecha_fin) : null,
       estado: activity.estado,
-      descripcion: activity.descripcion || ''
+      descripcion: activity.descripcion || '',
     });
     setIsDialogOpen(true);
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm('¿Estás seguro de eliminar esta actividad?')) {
+    if (confirm('Estas seguro de eliminar esta actividad?')) {
       await deleteActivity(id);
     }
   };
@@ -173,6 +172,8 @@ export default function ActivitiesPage() {
     }
   };
 
+  const getWorkerName = (activity: any) => activity.profiles?.nombre || 'Sin asignar';
+
   const generatePDF = (activity: any) => {
     const doc = new jsPDF();
     doc.setFontSize(18);
@@ -181,18 +182,18 @@ export default function ActivitiesPage() {
     doc.text(`Actividad: ${activity.nombre}`, 14, 35);
     doc.text(`Tipo: ${activity.tipo}`, 14, 42);
     doc.text(`Parcela: ${activity.plots?.nombre || 'N/A'}`, 14, 49);
-    doc.text(`Fecha: ${activity.fecha_inicio} - ${activity.fecha_fin}`, 14, 56);
-    doc.text(`Estado: ${activity.estado}`, 14, 63);
+    doc.text(`Responsable: ${getWorkerName(activity)}`, 14, 56);
+    doc.text(`Fecha: ${activity.fecha_inicio} - ${activity.fecha_fin}`, 14, 63);
+    doc.text(`Estado: ${activity.estado}`, 14, 70);
     if (activity.descripcion) {
-      doc.text(`Descripción: ${activity.descripcion}`, 14, 70);
+      doc.text(`Descripcion: ${activity.descripcion}`, 14, 77);
     }
     doc.save(`actividad_${activity.nombre}.pdf`);
   };
 
-  // Filter activities for workers
-  const filteredActivities = activities.filter(activity => {
+  const filteredActivities = activities.filter((activity) => {
     if (profile?.rol === 'trabajador') {
-      return activity.id_trabajador === userId;
+      return activity.profiles?.id === userId;
     }
     return true;
   });
@@ -207,16 +208,8 @@ export default function ActivitiesPage() {
 
   const dialogFooter = (
     <div className="flex justify-content-end gap-2">
-      <Button
-        label="Cancelar"
-        onClick={() => setIsDialogOpen(false)}
-        className="p-button-text"
-      />
-      <Button
-        label={editingActivity ? 'Actualizar' : 'Crear'}
-        onClick={handleSubmit}
-        severity="success"
-      />
+      <Button label="Cancelar" onClick={() => setIsDialogOpen(false)} className="p-button-text" />
+      <Button label={editingActivity ? 'Actualizar' : 'Crear'} onClick={handleSubmit} severity="success" />
     </div>
   );
 
@@ -225,16 +218,17 @@ export default function ActivitiesPage() {
     doc.setFontSize(18);
     doc.text('Listado de Actividades - AgroPrecision', 14, 22);
 
-    const tableData = activities.map(a => [
+    const tableData = activities.map((a) => [
       a.nombre,
       a.tipo,
       a.plots?.nombre || 'N/A',
+      getWorkerName(a),
       a.fecha_inicio,
-      a.estado
+      a.estado,
     ]);
 
     autoTable(doc, {
-      head: [['Nombre', 'Tipo', 'Parcela', 'Inicio', 'Estado']],
+      head: [['Nombre', 'Tipo', 'Parcela', 'Responsable', 'Inicio', 'Estado']],
       body: tableData,
       startY: 30,
     });
@@ -244,55 +238,39 @@ export default function ActivitiesPage() {
 
   return (
     <div className="min-h-screen bg-agro-surface">
-      {/* Modern White Navbar */}
       <nav className="app-navbar">
         <div className="w-full max-w-7xl mx-auto px-4 py-3 flex justify-content-between align-items-center">
           <div className="flex align-items-center gap-3">
             <i className="pi pi-calendar text-agro-primary text-2xl"></i>
             <h1 className="text-2xl font-bold m-0">Actividades</h1>
           </div>
-          <Button
-            label="Volver al Dashboard"
-            icon="pi pi-arrow-left"
-            className="p-button-text"
-            onClick={() => navigate('/')}
-          />
+          <Button label="Volver al Dashboard" icon="pi pi-arrow-left" className="p-button-text" onClick={() => navigate('/')} />
         </div>
       </nav>
 
       <div className="w-full max-w-7xl mx-auto px-4 py-6">
         <div className="flex justify-content-between align-items-center mb-5">
-          <h2 className="text-3xl font-bold text-900 m-0">Gestión de Actividades</h2>
+          <h2 className="text-3xl font-bold text-900 m-0">Gestion de Actividades</h2>
           <div className="flex gap-2">
-            <Button
-              label="Exportar PDF"
-              icon="pi pi-file-pdf"
-              className="p-button-outlined"
-              onClick={generateListPDF}
-            />
+            <Button label="Exportar PDF" icon="pi pi-file-pdf" className="p-button-outlined" onClick={generateListPDF} />
             {canManage && (
-              <Button
-                label="Nueva Actividad"
-                icon="pi pi-plus"
-                onClick={() => setIsDialogOpen(true)}
-                severity="success"
-              />
+              <Button label="Nueva Actividad" icon="pi pi-plus" onClick={() => setIsDialogOpen(true)} severity="success" />
             )}
           </div>
         </div>
 
-        {/* DIALOG MODAL - Modernized */}
         <Dialog
           visible={isDialogOpen}
-          onHide={() => { setIsDialogOpen(false); resetForm(); }}
+          onHide={() => {
+            setIsDialogOpen(false);
+            resetForm();
+          }}
           header={editingActivity ? 'Editar Actividad' : 'Nueva Actividad'}
           footer={dialogFooter}
           style={{ width: '550px', borderRadius: 'var(--agro-radius-lg)' }}
           modal
         >
           <form onSubmit={handleSubmit} className="flex flex-column gap-3 pt-2">
-
-            {/* Nombre */}
             <div className="flex flex-column gap-2">
               <label htmlFor="nombre" className="font-medium">Nombre</label>
               <InputText
@@ -303,7 +281,6 @@ export default function ActivitiesPage() {
               />
             </div>
 
-            {/* Tipo y Parcela - Grid 2 columnas */}
             <div className="grid">
               <div className="col-6">
                 <div className="flex flex-column gap-2">
@@ -333,7 +310,6 @@ export default function ActivitiesPage() {
               </div>
             </div>
 
-            {/* Trabajador (solo para admin/gestor) */}
             {canManage && (
               <div className="flex flex-column gap-2">
                 <label htmlFor="trabajador" className="font-medium">Asignar Trabajador</label>
@@ -347,7 +323,6 @@ export default function ActivitiesPage() {
               </div>
             )}
 
-            {/* Fecha Inicio y Fecha Fin - Grid 2 columnas */}
             <div className="grid">
               <div className="col-6">
                 <div className="flex flex-column gap-2">
@@ -379,7 +354,6 @@ export default function ActivitiesPage() {
               </div>
             </div>
 
-            {/* Estado */}
             <div className="flex flex-column gap-2">
               <label htmlFor="estado" className="font-medium">Estado</label>
               <Dropdown
@@ -392,9 +366,8 @@ export default function ActivitiesPage() {
               />
             </div>
 
-            {/* Descripción */}
             <div className="flex flex-column gap-2">
-              <label htmlFor="descripcion" className="font-medium">Descripción</label>
+              <label htmlFor="descripcion" className="font-medium">Descripcion</label>
               <InputTextarea
                 id="descripcion"
                 value={formData.descripcion}
@@ -402,11 +375,9 @@ export default function ActivitiesPage() {
                 rows={4}
               />
             </div>
-
           </form>
         </Dialog>
 
-        {/* Grid de actividades */}
         <div className="grid">
           {filteredActivities.length === 0 ? (
             <div className="col-12 text-center py-6">
@@ -420,22 +391,33 @@ export default function ActivitiesPage() {
                   <div className="flex justify-content-between align-items-start mb-3">
                     <div className="flex align-items-center gap-3">
                       <div className="icon-container">
-                        <i className={
-                          activity.tipo === 'siembra' ? 'pi pi-sun' :
-                            activity.tipo === 'cosecha' ? 'pi pi-shopping-bag' :
-                              activity.tipo === 'fertilizacion' ? 'pi pi-bolt' :
-                                activity.tipo === 'riego' ? 'pi pi-cloud' :
-                                  activity.tipo === 'fumigacion' ? 'pi pi-filter' :
-                                    'pi pi-calendar'
-                        }></i>
+                        <i
+                          className={
+                            activity.tipo === 'siembra'
+                              ? 'pi pi-sun'
+                              : activity.tipo === 'cosecha'
+                                ? 'pi pi-shopping-bag'
+                                : activity.tipo === 'fertilizacion'
+                                  ? 'pi pi-bolt'
+                                  : activity.tipo === 'riego'
+                                    ? 'pi pi-cloud'
+                                    : activity.tipo === 'fumigacion'
+                                      ? 'pi pi-filter'
+                                      : 'pi pi-calendar'
+                          }
+                        ></i>
                       </div>
                       <h3 className="m-0 text-xl font-bold">{activity.nombre}</h3>
                     </div>
-                    <span className={
-                      activity.estado === 'completada' ? 'status-chip completed' :
-                        activity.estado === 'en progreso' ? 'status-chip in-progress' :
-                          'status-chip pending'
-                    }>
+                    <span
+                      className={
+                        activity.estado === 'completada'
+                          ? 'status-chip completed'
+                          : activity.estado === 'en progreso'
+                            ? 'status-chip in-progress'
+                            : 'status-chip pending'
+                      }
+                    >
                       {activity.estado}
                     </span>
                   </div>
@@ -444,7 +426,7 @@ export default function ActivitiesPage() {
                     <p><strong>Tipo:</strong> {activity.tipo}</p>
                     <p><strong>Parcela:</strong> {activity.plots?.nombre || 'N/A'}</p>
                     <p><strong>Fecha:</strong> {activity.fecha_inicio} - {activity.fecha_fin}</p>
-                    {activity.profiles && <p><strong>Asignado a:</strong> {activity.profiles.nombre}</p>}
+                    <p><strong>Asignado a:</strong> {getWorkerName(activity)}</p>
                   </div>
 
                   <div className="flex gap-2 flex-wrap">

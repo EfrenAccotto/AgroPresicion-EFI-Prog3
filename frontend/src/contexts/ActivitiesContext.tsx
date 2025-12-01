@@ -22,6 +22,7 @@ export interface Activity {
     nombre: string;
   };
   profiles?: {
+    id?: string;
     nombre: string;
     correo: string;
   };
