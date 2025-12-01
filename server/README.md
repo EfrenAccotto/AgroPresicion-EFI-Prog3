@@ -47,7 +47,7 @@ Variables de entorno recomendadas (server/.env):
 - MYSQL_HOST, MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD, MYSQL_PORT
 - JWT_SECRET (cambiar en producción)
 - SENDGRID_API_KEY (opcional para enviar emails), SENDGRID_FROM (remitente)
-- FRONTEND_URL (para construir enlaces en emails; por defecto http://localhost:5173)
+- FRONTEND_URL (para construir enlaces en emails; por defecto http://localhost:8080)
 
 Limpieza de paquetes Supabase (si migras del cliente Supabase):
 En el root del repo añadí un helper `tools/cleanup-supabase.js` y un script npm `clean-supabase`.
